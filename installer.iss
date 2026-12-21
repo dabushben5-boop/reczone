@@ -4,7 +4,7 @@
 #define MyAppExeName "RECZONE.exe"
 
 [Setup]
-AppId={{A9E4F6B2-5B38-4A5D-9C16-RECZONE10001}
+AppId={{A9E4F6B2-5B38-4A5D-9C16-1EC20E100001}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
