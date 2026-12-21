@@ -10,13 +10,13 @@ A Windows desktop screen recorder built with Python, PySide6 and FFmpeg.
 - Optional microphone capture through DirectShow.
 - Choose the output folder.
 - Dark interface with purple accents.
-- FFmpeg is supplied by the \`imageio-ffmpeg\` Python package and bundled in the PyInstaller build.
+- FFmpeg is supplied by the `imageio-ffmpeg` Python package and bundled in the PyInstaller build.
 
 ## Requirements
 
 - Windows 10 or Windows 11 (64-bit).
-- Python 3.11 or newer for building.
-- A working desktop session. Windows Graphics Capture/UAC-protected desktops are not recorded by this first version.
+- Python 3.11 or newer for local builds.
+- A working desktop session. This first version does not capture UAC-secure desktops.
 
 ## Run from source
 
@@ -24,19 +24,26 @@ A Windows desktop screen recorder built with Python, PySide6 and FFmpeg.
 2. Open Command Prompt in this folder.
 3. Run:
 
-\`\`\`bat
+```bat
 py -3 -m venv .venv
 .venv\Scripts\activate
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 python main.py
-\`\`\`
+```
 
-## Build the Windows application
+## Build the Windows application locally
 
-Double-click \`build_windows.bat\`. The packaged application is created in \`dist\\RECZONE\\RECZONE.exe\`.
+Double-click `build_windows.bat`. The portable app is created in `dist\RECZONE\RECZONE.exe`.
 
-The build script creates a folder-based portable app. It is not an installer yet; an installer can be added with Inno Setup in a later release.
+## Download the Windows installer
+
+Every push to `main` starts the GitHub Actions Windows build. When it succeeds:
+
+1. Open the repository's **Actions** tab.
+2. Open the latest **Build RECZONE for Windows** run.
+3. Under **Artifacts**, download **RECZONE-Windows-Installer**.
+4. Extract the artifact and run `RECZONE-Setup.exe`.
 
 ## Audio note
 
