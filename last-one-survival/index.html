@@ -16,9 +16,9 @@
 </section><aside class="side">
 <section class="side-card"><h2>השיא שלך</h2><div class="best" id="recordText">0</div><p>השיא נשמר בדפדפן הזה בלבד.</p><div class="name-row"><input id="playerName" maxlength="18" placeholder="שם השחקן" aria-label="Player name"></div><button id="share" class="btn secondary" style="width:100%;margin-top:9px">העתקת תוצאה</button></section>
 <section class="side-card"><h2>איך משחקים</h2><div class="rule"><b>01</b><span>זוזו ברחבי הזירה. אל תיגעו בגבישים הסגולים.</span></div><div class="rule"><b>02</b><span>יש לכם 3 לבבות. כל פגיעה מורידה לב אחד.</span></div><div class="rule"><b>03</b><span>שרדו יותר זמן כדי לצבור ניקוד גבוה יותר.</span></div></section>
-<section class="side-card"><h2>🏆 טופ עולמי</h2><p>דירוג עשרת השחקנים עם הניקוד הגבוה ביותר.</p><ol id="leaderboard" style="padding-right:22px;color:#d9c4f4;font-size:13px;line-height:1.9"><li>טבלת הדירוג תופעל אחרי חיבור השרת</li></ol><p id="leaderboardStatus" style="margin-top:8px">הדירוג עדיין לא מחובר.</p></section>
+<section class="side-card"><h2>🏆 טופ עולמי</h2><p>דירוג עשרת השחקנים עם הניקוד הגבוה ביותר.</p><ol id="leaderboard" style="padding-right:22px;color:#d9c4f4;font-size:13px;line-height:1.9"><li>טוען דירוג...</li></ol><p id="leaderboardStatus" style="margin-top:8px">מתחבר לטבלת התוצאות...</p></section>
 <section class="side-card"><h2>🥇 הפרס</h2><p>מקום ראשון בתחרות יזכה בפרס של 50 ש״ח. מועד סיום התחרות וכללי ההכרעה יפורסמו מראש. אין דמי השתתפות.</p></section>
-<section class="side-card"><h2>🔐 אזור מנהל</h2><p>כניסה למנהל בלבד. כאן יוצגו מספר כניסות, מספר משחקים, שחקנים מובילים ונתוני התחרות.</p><div class="name-row"><input id="adminEmail" type="email" placeholder="אימייל מנהל" aria-label="אימייל מנהל"></div><div class="name-row"><input id="adminPassword" type="password" placeholder="סיסמת מנהל" aria-label="סיסמת מנהל"></div><button id="adminLogin" class="btn secondary" style="width:100%;margin-top:9px" disabled>כניסת מנהל (בהקמה)</button><p id="adminStatus" style="margin-top:8px">הכניסה תופעל אחרי חיבור מערכת משתמשים מאובטחת.</p><div id="adminStats" hidden></div></section>
+<section class="side-card"><h2>🔐 אזור מנהל</h2><p>כניסה למנהל בלבד. כאן יוצגו מספר כניסות, מספר משחקים, שחקנים מובילים ונתוני התחרות.</p><div class="name-row"><input id="adminEmail" type="email" placeholder="אימייל מנהל" aria-label="אימייל מנהל"></div><div class="name-row"><input id="adminPassword" type="password" placeholder="סיסמת מנהל" aria-label="סיסמת מנהל"></div><button id="adminLogin" class="btn secondary" style="width:100%;margin-top:9px">כניסת מנהל</button><p id="adminStatus" style="margin-top:8px">התחברו עם חשבון המנהל שנוצר ב-Supabase.</p><div id="adminStats" hidden style="margin-top:12px;color:#e7d8ff;font-size:12px;line-height:1.8"></div></section>
 </aside></main><div class="footer">LAST ONE · משחק דפדפן · ללא התקנה<br>גרסת בטא. טופ עולמי ונתוני מנהל יפעלו לאחר חיבור למסד נתונים מאובטח.</div></div>
 <script>
 (()=>{const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id),W=c.width,H=c.height;const keys=new Set();let state='menu',player,rocks=[],particles=[],score=0,best=Number(localStorage.getItem('lastone-best')||0),lives=3,last=0,spawn=0,elapsed=0,invuln=0;
@@ -26,7 +26,7 @@ $('best').textContent=String(best).padStart(4,'0');$('recordText').textContent=b
 function reset(){player={x:W/2,y:H-70,r:12,speed:255};rocks=[];particles=[];score=0;lives=3;spawn=0;elapsed=0;invuln=0;hud()}
 function hud(){$('score').textContent=String(score).padStart(4,'0');$('lives').textContent='♥ '.repeat(lives).trim()||'—'}
 function start(){reset();state='playing';$('overlay').classList.add('hidden');$('pause').disabled=false;$('pause').textContent='השהיה';last=performance.now();requestAnimationFrame(loop)}
-function end(){state='over';$('pause').disabled=true;$('overlayTitle').textContent='המשחק הסתיים';$('overlayText').textContent='שרדת '+elapsed.toFixed(1)+' שניות וצברת '+score+'. נסה שוב ושבור את השיא שלך.';$('start').textContent='משחק נוסף';$('overlay').classList.remove('hidden');if(score>best){best=score;localStorage.setItem('lastone-best',best);$('best').textContent=String(best).padStart(4,'0');$('recordText').textContent=best}}
+function end(){state='over';window.dispatchEvent(new CustomEvent('lastone:gameover',{detail:{score, survivalSeconds:Number(elapsed.toFixed(1)), playerName:$('playerName').value.trim()||'Player'}}));$('pause').disabled=true;$('overlayTitle').textContent='המשחק הסתיים';$('overlayText').textContent='שרדת '+elapsed.toFixed(1)+' שניות וצברת '+score+'. נסה שוב ושבור את השיא שלך.';$('start').textContent='משחק נוסף';$('overlay').classList.remove('hidden');if(score>best){best=score;localStorage.setItem('lastone-best',best);$('best').textContent=String(best).padStart(4,'0');$('recordText').textContent=best}}
 function pause(){if(state==='playing'){state='paused';$('pause').textContent='המשך';$('overlayTitle').textContent='השהיהD';$('overlayText').textContent='קחו רגע לנוח. אפשר להמשיך כשתהיו מוכנים.';$('start').textContent='המשך';$('overlay').classList.remove('hidden')}else if(state==='paused'){state='playing';$('overlay').classList.add('hidden');$('pause').textContent='השהיה';last=performance.now();requestAnimationFrame(loop)}}
 function spawnRock(){const size=12+Math.random()*17;rocks.push({x:30+Math.random()*(W-60),y:-30,size,vy:145+Math.random()*90+Math.min(elapsed*3,170),vx:(Math.random()-.5)*42,rot:Math.random()*Math.PI,vr:(Math.random()-.5)*2})}
 function burst(x,y){for(let i=0;i<12;i++){const a=Math.random()*Math.PI*2,s=35+Math.random()*130;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.45+Math.random()*.45})}}
@@ -40,4 +40,119 @@ $('start').addEventListener('click',()=>{if(state==='paused')pause();else start(
 window.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();if(k==='p'&&!e.repeat)pause();keys.add(k)});window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));window.addEventListener('blur',()=>{keys.clear();if(state==='playing')pause()});
 document.querySelectorAll('.mobile-controls button').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys.delete(k)))});
 $('share').addEventListener('click',async()=>{const name=$('playerName').value.trim()||'Player',text='LAST ONE — '+name+' scored '+score+' points ('+elapsed.toFixed(1)+' seconds). Best on this device: '+best+'.';try{await navigator.clipboard.writeText(text);$('share').textContent='הועתק!';setTimeout(()=>$('share').textContent='העתקת תוצאה',1400)}catch{$('share').textContent='ההעתקה לא זמינה';setTimeout(()=>$('share').textContent='העתקת תוצאה',1400)}});reset();draw()})();
-</script></body></html>
+</script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL = 'https://tbfbibaanbmmsnqhefdm.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_1zJl68Kk8Mjy5MSRg88_iw_NCW-VAS6';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const el = (id) => document.getElementById(id);
+const board = el('leaderboard');
+const boardStatus = el('leaderboardStatus');
+const adminStatus = el('adminStatus');
+const adminStats = el('adminStats');
+
+function getVisitorId() {
+  let id = localStorage.getItem('lastone-visitor-id');
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem('lastone-visitor-id', id);
+  }
+  return id;
+}
+
+async function recordVisit() {
+  const { error } = await supabase.from('page_visits').insert({ visitor_id: getVisitorId() });
+  if (error) console.warn('Visit tracking:', error.message);
+}
+
+async function loadLeaderboard() {
+  const { data, error } = await supabase
+    .from('game_scores')
+    .select('player_name, score, survival_seconds, created_at')
+    .order('score', { ascending: false })
+    .order('survival_seconds', { ascending: false })
+    .limit(10);
+
+  if (error) {
+    board.innerHTML = '<li>לא ניתן לטעון כרגע את הדירוג</li>';
+    boardStatus.textContent = 'שגיאה בחיבור לדירוג.';
+    console.error(error);
+    return;
+  }
+  board.innerHTML = '';
+  if (!data || data.length === 0) {
+    board.innerHTML = '<li>עדיין אין תוצאות. היו הראשונים!</li>';
+  } else {
+    data.forEach((row, index) => {
+      const li = document.createElement('li');
+      li.textContent = '#' + (index + 1) + ' — ' + row.player_name + ' · ' + row.score + ' נק׳';
+      board.appendChild(li);
+    });
+  }
+  boardStatus.textContent = 'הדירוג מתעדכן מכל השחקנים.';
+}
+
+async function submitScore(detail) {
+  const playerName = String(detail.playerName || 'Player').trim().slice(0, 18) || 'Player';
+  const score = Math.max(0, Math.min(1000000, Math.floor(Number(detail.score) || 0)));
+  const survivalSeconds = Math.max(0, Math.min(100000, Number(detail.survivalSeconds) || 0));
+  if (score <= 0) return;
+  const { error } = await supabase.from('game_scores').insert({
+    player_name: playerName,
+    score,
+    survival_seconds: survivalSeconds
+  });
+  if (error) {
+    console.error('Score submit:', error);
+    boardStatus.textContent = 'לא הצלחנו לשמור את התוצאה. נסו שוב מאוחר יותר.';
+  } else {
+    boardStatus.textContent = 'התוצאה נשמרה בטופ העולמי!';
+    await loadLeaderboard();
+  }
+}
+
+window.addEventListener('lastone:gameover', (event) => {
+  submitScore(event.detail);
+});
+
+el('adminLogin').addEventListener('click', async () => {
+  const email = el('adminEmail').value.trim();
+  const password = el('adminPassword').value;
+  if (!email || !password) {
+    adminStatus.textContent = 'הכניסו אימייל וסיסמה.';
+    return;
+  }
+  el('adminLogin').disabled = true;
+  adminStatus.textContent = 'מתחבר...';
+  const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+  if (signInError) {
+    adminStatus.textContent = 'ההתחברות נכשלה. בדקו אימייל וסיסמה.';
+    el('adminLogin').disabled = false;
+    return;
+  }
+  const { data, error } = await supabase.rpc('get_admin_stats');
+  if (error) {
+    adminStatus.textContent = 'החשבון התחבר, אבל אין הרשאת מנהל. בדקו שחשבון זה נוסף לרשימת המנהלים.';
+    await supabase.auth.signOut();
+    el('adminLogin').disabled = false;
+    return;
+  }
+  adminStatus.textContent = 'מחובר כמנהל.';
+  adminStats.hidden = false;
+  adminStats.innerHTML =
+    '<strong>נתוני LAST ONE</strong><br>' +
+    'כניסות לאתר: ' + Number(data.total_visits || 0).toLocaleString('he-IL') + '<br>' +
+    'דפדפנים ייחודיים: ' + Number(data.unique_browsers || 0).toLocaleString('he-IL') + '<br>' +
+    'תוצאות שנשלחו: ' + Number(data.total_scores || 0).toLocaleString('he-IL') + '<br>' +
+    'שמות שחקנים: ' + Number(data.players || 0).toLocaleString('he-IL');
+  el('adminLogin').textContent = 'מחובר';
+});
+
+recordVisit();
+loadLeaderboard();
+</script>
+
+</body></html>
